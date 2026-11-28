@@ -1,0 +1,30 @@
+databases:
+  - name: tecnificate-cio-db
+    databaseName: tecnificate_cio
+    user: tecnificate_app
+    plan: free
+
+services:
+  - type: web
+    name: tecnificate-cio-platform
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm --prefix backend install --omit=dev && npm --prefix frontend install && npm --prefix frontend run build
+    startCommand: npm --prefix backend start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tecnificate-cio-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: TICK_MS
+        value: "5000"
+      - key: SEED_PASSWORD
+        value: "Tecnificate2026*"
