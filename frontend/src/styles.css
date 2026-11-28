@@ -1,18 +1,18 @@
 :root {
-  --bg: #f4f6f9;
+  --bg: #f5f7fb;
   --surface: #ffffff;
   --surface-alt: #f8fafc;
-  --sidebar: #0c1726;
+  --sidebar: #0b1524;
   --sidebar-hover: #132238;
-  --sidebar-active: #1a2d47;
-  --sidebar-border: #1b2a40;
+  --sidebar-active: #172b46;
+  --sidebar-border: #1a2940;
   --accent: #1f3a5f;
   --accent-hover: #162b47;
   --ink: #0f172a;
   --ink-2: #334155;
   --muted: #64748b;
-  --border: #e2e7ef;
-  --border-soft: #eef1f5;
+  --border: #e3e8f0;
+  --border-soft: #eef2f7;
   --ok-fg: #156233;
   --ok-bg: #f0fdf4;
   --ok-bd: #bbf7d0;
@@ -25,7 +25,8 @@
   --neu-fg: #334155;
   --neu-bg: #f1f5f9;
   --neu-bd: #dbe2ea;
-  --radius: 6px;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 6px 18px -6px rgba(15, 23, 42, 0.045);
   --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
@@ -96,15 +97,16 @@ button {
   justify-content: center;
   gap: 6px;
   height: 31px;
-  padding: 0 11px;
-  border-radius: 5px;
+  padding: 0 12px;
+  border-radius: 7px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--ink);
   font-size: 12.2px;
   font-weight: 500;
   white-space: nowrap;
-  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  box-shadow: 0 1px 1px rgba(15, 23, 42, 0.02);
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .btn:hover:not(:disabled) {
@@ -128,6 +130,18 @@ button {
   border-color: var(--accent-hover);
 }
 
+.btn-approve {
+  color: #15803d;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.btn-approve:hover:not(:disabled) {
+  background: #15803d;
+  border-color: #15803d;
+  color: #ffffff;
+}
+
 .btn-danger {
   color: var(--bad-fg);
   border-color: var(--bad-bd);
@@ -142,12 +156,14 @@ button {
 .btn-ghost {
   border-color: transparent;
   background: transparent;
-  color: var(--ink-2);
+  color: var(--muted);
+  box-shadow: none;
 }
 
 .btn-ghost:hover:not(:disabled) {
   background: var(--neu-bg);
   border-color: transparent;
+  color: var(--ink);
 }
 
 .btn-sm {
@@ -526,29 +542,53 @@ button {
 .live-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   height: 27px;
-  padding: 0 9px;
+  padding: 0 10px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 99px;
   background: var(--surface-alt);
-  font-size: 11.5px;
+  font-size: 11.4px;
+  font-weight: 500;
   color: var(--ink-2);
 }
 
 .live-dot {
-  width: 6px;
-  height: 6px;
+  position: relative;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #64748b;
+  flex-shrink: 0;
 }
 
 .live-dot.live {
   background: #16a34a;
 }
 
+.live-dot.live::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid #16a34a;
+  opacity: 0;
+  animation: pulse-live 2.4s ease-out infinite;
+}
+
 .live-dot.reconnecting {
   background: #d97706;
+}
+
+@keyframes pulse-live {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
 }
 
 .user-pill {
@@ -633,6 +673,35 @@ button {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.seg-bar {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  height: 6px;
+  background: #edf1f7;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.seg-bar i {
+  display: block;
+  height: 100%;
+}
+
+.sb-done {
+  background: #15803d;
+}
+
+.sb-high {
+  background: #dc2626;
+}
+
+.sb-rest {
+  background: #d97706;
 }
 
 .score-cell {
@@ -744,13 +813,14 @@ button {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
 .panel-h {
-  padding: 12px 16px;
+  padding: 13px 16px;
   border-bottom: 1px solid var(--border-soft);
   display: flex;
   align-items: center;
@@ -761,14 +831,14 @@ button {
 
 .panel-title h3 {
   margin: 0;
-  font-size: 13px;
+  font-size: 13.2px;
   font-weight: 600;
   color: var(--ink);
 }
 
 .panel-title span {
   display: block;
-  margin-top: 1px;
+  margin-top: 2px;
   font-size: 11.5px;
   color: var(--muted);
 }
@@ -780,15 +850,18 @@ button {
 }
 
 .panel-b {
-  padding: 14px 16px;
+  padding: 15px 16px;
   flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .metric {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 13px 15px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -821,13 +894,42 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 7px;
-  border-radius: 4px;
+  padding: 2px 8px;
+  border-radius: 99px;
   border: 1px solid transparent;
   font-size: 11.2px;
   font-weight: 500;
-  line-height: 1.3;
+  line-height: 1.35;
   white-space: nowrap;
+}
+
+.prio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  font-size: 11.2px;
+  font-weight: 500;
+}
+
+.prio-pill-Alta {
+  color: #991b1b;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.prio-pill-Media {
+  color: #92400e;
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.prio-pill-Baja {
+  color: #475569;
+  background: #f8fafc;
+  border-color: #e2e8f0;
 }
 
 .t-ok {
@@ -1211,13 +1313,13 @@ button {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   border: 1px solid var(--border-soft);
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--surface-alt);
   margin-bottom: 14px;
 }
 
 .tel-readout > div {
-  padding: 8px 10px;
+  padding: 9px 11px;
   border-right: 1px solid var(--border-soft);
 }
 
@@ -1234,20 +1336,53 @@ button {
 }
 
 .tel-readout strong {
-  font-size: 14px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tel-sub {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: var(--surface-alt);
+}
+
+.tel-sub small {
+  display: block;
+  font-size: 10.4px;
+  color: var(--muted);
+}
+
+.tel-sub span {
+  font-size: 12.6px;
   font-weight: 600;
   color: var(--ink);
 }
 
 .tel-footer {
-  margin-top: 12px;
-  padding-top: 11px;
+  margin-top: auto;
+  padding-top: 14px;
   border-top: 1px solid var(--border-soft);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.lc-dot-live::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid #1f3a5f;
+  opacity: 0;
+  animation: pulse-live 2.2s ease-out infinite;
 }
 
 /* ---------- Decision Table & Audit Mini Feed ---------- */
@@ -1662,11 +1797,12 @@ button {
 }
 
 .login-brief {
-  background: #0c1726;
+  background: #0b1524;
   background-image:
+    radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.14), transparent 46%),
     linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 36px 36px;
+  background-size: 100% 100%, 36px 36px, 36px 36px;
   color: #e2e8f0;
   padding: 40px 48px;
   display: flex;
@@ -1728,7 +1864,8 @@ button {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   border: 1px solid #1e314b;
   background: rgba(15, 28, 46, 0.72);
-  border-radius: 5px;
+  border-radius: 10px;
+  overflow: hidden;
 }
 
 .login-spec {
@@ -1783,21 +1920,26 @@ button {
   align-items: center;
   justify-content: center;
   padding: 36px 40px;
-  background: var(--surface);
+  background: #f5f7fb;
 }
 
 .login-panel {
   width: 100%;
-  max-width: 390px;
+  max-width: 420px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 30px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 36px -14px rgba(15, 23, 42, 0.09);
 }
 
 .login-panel-h {
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
 .login-panel-h h2 {
   margin: 0;
-  font-size: 19px;
+  font-size: 18.5px;
   font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--ink);
@@ -1805,14 +1947,14 @@ button {
 
 .login-panel-h p {
   margin: 4px 0 0;
-  font-size: 12.6px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 
 .auth-error {
   margin-bottom: 14px;
   padding: 9px 11px;
-  border-radius: 5px;
+  border-radius: 7px;
   background: var(--bad-bg);
   border: 1px solid var(--bad-bd);
   color: var(--bad-fg);
@@ -1820,41 +1962,61 @@ button {
 }
 
 .role-directory {
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
 }
 
 .role-dir-h {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   font-size: 11px;
   font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 9px;
+}
+
+.role-dir-h > span:first-child {
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--muted);
-  margin-bottom: 8px;
+}
+
+.role-pass-pill {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-2);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+.role-pass-pill code {
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .role-table {
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: 8px;
   overflow: hidden;
 }
 
 .role-row {
   width: 100%;
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr) auto;
+  grid-template-columns: 14px 60px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   padding: 9px 11px;
   border: 0;
   border-bottom: 1px solid var(--border-soft);
   background: var(--surface);
   text-align: left;
-  transition: background-color 0.1s ease;
+  transition: background-color 0.12s ease;
 }
 
 .role-row:last-child {
@@ -1866,7 +2028,28 @@ button {
 }
 
 .role-row.selected {
-  background: #f1f5f9;
+  background: #f0f5fc;
+}
+
+.role-radio {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  position: relative;
+}
+
+.role-radio.on {
+  border-color: var(--accent);
+}
+
+.role-radio.on::after {
+  content: '';
+  position: absolute;
+  inset: 2.5px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 .role-code {

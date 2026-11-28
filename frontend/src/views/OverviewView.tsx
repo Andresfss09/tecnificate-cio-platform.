@@ -64,6 +64,9 @@ export function OverviewView({
 
   const operativeCount = data.systems.filter((s) => s.status === 'operativo').length;
   const alertsCount = data.systems.filter((s) => s.status === 'alerta' || s.status === 'fallback').length;
+  const resolvedCount = data.decisions.length - pending.length;
+  const decTotal = Math.max(1, data.decisions.length);
+  const lastSia01 = sia01Points[sia01Points.length - 1];
   const keyKpis = data.kpis.slice(0, 4);
 
   const visibleDecisions = useMemo(() => {
@@ -166,9 +169,17 @@ export function OverviewView({
           <div className="score-mid">
             <span className="score-val">{pending.length} pendientes</span>
           </div>
+          <div className="seg-bar" aria-label={`Resueltas ${resolvedCount} de ${data.decisions.length}`}>
+            <i className="sb-done" style={{ width: `${(resolvedCount / decTotal) * 100}%` }} />
+            <i className="sb-high" style={{ width: `${(highPending / decTotal) * 100}%` }} />
+            <i
+              className="sb-rest"
+              style={{ width: `${(Math.max(0, pending.length - highPending) / decTotal) * 100}%` }}
+            />
+          </div>
           <div className="score-foot">
             <span>Comité CIO / CTO</span>
-            <span>{data.decisions.length - pending.length} resueltas</span>
+            <span>{resolvedCount} resueltas</span>
           </div>
         </div>
 
@@ -235,7 +246,7 @@ export function OverviewView({
                         <div className="cell-sub mono">{d.system_code}</div>
                       </td>
                       <td style={{ whiteSpace: 'nowrap' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
+                        <span className={`prio-pill prio-pill-${d.priority}`}>
                           <i className={`prio-dot prio-${d.priority}`} />
                           {d.priority}
                         </span>
@@ -258,7 +269,7 @@ export function OverviewView({
                           writable ? (
                             <div className="dec-action-col">
                               <button
-                                className="btn btn-primary btn-sm"
+                                className="btn btn-approve btn-sm"
                                 onClick={() => setSelected({ decision: d, verb: 'approve' })}
                               >
                                 Aprobar
@@ -335,17 +346,46 @@ export function OverviewView({
           />
 
           {sia01 && (
-            <div className="tel-footer">
-              <span className="cell-sub">{sia01.oversight}</span>
-              {writable && (
-                <button
-                  className={`btn btn-sm ${sia01.fallback ? '' : 'btn-danger'}`}
-                  onClick={() => actions.setFallback(sia01.code, !sia01.fallback)}
-                >
-                  {sia01.fallback ? 'Restaurar chatbot IA' : 'Conmutar a respaldo'}
-                </button>
-              )}
-            </div>
+            <>
+              <div className="tel-sub">
+                <div>
+                  <small>Tráfico / ventana</small>
+                  <span className="tnum">{lastSia01 ? `${lastSia01.requests} req` : '—'}</span>
+                </div>
+                <div>
+                  <small>Escalamientos</small>
+                  <span className="tnum">{lastSia01 ? `${lastSia01.escalations}` : '—'}</span>
+                </div>
+                <div>
+                  <small>1.ª respuesta</small>
+                  <span className="tnum">
+                    {lastSia01?.first_response_s !== null && lastSia01?.first_response_s !== undefined
+                      ? `${num(lastSia01.first_response_s, 1)} s`
+                      : '—'}
+                  </span>
+                </div>
+              </div>
+              <div className="tel-footer">
+                <span className="cell-sub">{sia01.oversight}</span>
+                {writable && (
+                  <div className="toolbar">
+                    <button
+                      className="btn btn-sm"
+                      disabled={sia01.fallback}
+                      onClick={() => actions.simulateDrift(sia01.code)}
+                    >
+                      Probar deriva
+                    </button>
+                    <button
+                      className={`btn btn-sm ${sia01.fallback ? '' : 'btn-danger'}`}
+                      onClick={() => actions.setFallback(sia01.code, !sia01.fallback)}
+                    >
+                      {sia01.fallback ? 'Restaurar chatbot IA' : 'Respaldo humano'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </>
           )}
         </Panel>
       </div>

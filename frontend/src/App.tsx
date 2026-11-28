@@ -272,8 +272,10 @@ function LoginScreen({ onSuccess }: { onSuccess: (s: Session) => void }) {
 
           <div className="role-directory">
             <div className="role-dir-h">
-              <span>Perfiles de evaluación (RBAC)</span>
-              <span className="mono">Clave: Tecnificate2026*</span>
+              <span>Perfiles autorizados (RBAC)</span>
+              <span className="role-pass-pill">
+                Clave: <code className="mono">Tecnificate2026*</code>
+              </span>
             </div>
             <div className="role-table">
               {DEMO_USERS.map((u) => {
@@ -288,6 +290,7 @@ function LoginScreen({ onSuccess }: { onSuccess: (s: Session) => void }) {
                       setPassword('Tecnificate2026*');
                     }}
                   >
+                    <span className={`role-radio ${isSelected ? 'on' : ''}`} aria-hidden="true" />
                     <span className="role-code">{u.role}</span>
                     <span className="role-info">
                       <strong>{u.label}</strong>

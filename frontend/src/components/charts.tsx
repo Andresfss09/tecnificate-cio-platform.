@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { isNum } from '../lib/format';
 
 export interface Series {
@@ -33,6 +33,7 @@ export function LineChart({
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const plotRef = useRef<HTMLDivElement>(null);
+  const gradId = useId().replace(/:/g, '');
 
   const { lo, hi } = useMemo(() => {
     const values = series.flatMap((s) => s.values.filter(isNum)).concat(thresholds.map((t) => t.value));
@@ -101,6 +102,16 @@ export function LineChart({
   const hoverLeft = hover !== null ? xPct(hover) : 0;
   const tooltipAlign = hoverLeft > 72 ? 'right' : hoverLeft < 28 ? 'left' : 'center';
 
+  let lastPointIdx = -1;
+  if (series[0]) {
+    for (let i = series[0].values.length - 1; i >= 0; i--) {
+      if (isNum(series[0].values[i])) {
+        lastPointIdx = i;
+        break;
+      }
+    }
+  }
+
   return (
     <div className="lc">
       <div className="lc-body">
@@ -139,8 +150,14 @@ export function LineChart({
           })}
 
           <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={series[0]?.color ?? '#1f3a5f'} stopOpacity="0.16" />
+                <stop offset="100%" stopColor={series[0]?.color ?? '#1f3a5f'} stopOpacity="0.01" />
+              </linearGradient>
+            </defs>
             {series[0] && !series[0].dashed && areaOf(series[0].values) && (
-              <path d={areaOf(series[0].values)} fill={series[0].color} fillOpacity={0.055} />
+              <path d={areaOf(series[0].values)} fill={`url(#${gradId})`} />
             )}
             {series.map((s) => (
               <path
@@ -148,12 +165,25 @@ export function LineChart({
                 d={pathOf(s.values)}
                 fill="none"
                 stroke={s.color}
-                strokeWidth={1.8}
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 strokeDasharray={s.dashed ? '5 4' : undefined}
                 vectorEffect="non-scaling-stroke"
               />
             ))}
           </svg>
+
+          {hover === null && lastPointIdx >= 0 && series[0] && (
+            <div
+              className="lc-dot lc-dot-live"
+              style={{
+                left: `${xPct(lastPointIdx)}%`,
+                top: `${yPct(series[0].values[lastPointIdx] as number)}%`,
+                background: series[0].color,
+              }}
+            />
+          )}
 
           {hover !== null && (
             <>
